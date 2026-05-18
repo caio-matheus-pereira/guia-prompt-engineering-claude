@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Engineering com Claude — Do A1 ao C2</title>
+<meta name="description" content="Aprenda prompt engineering do zero ao nível avançado. Um guia prático e gratuito para usar o Claude com mais inteligência.">
+<meta property="og:title" content="Prompt Engineering com Claude — Do A1 ao C2">
+<meta property="og:description" content="Aprenda a comunicar com IA de forma precisa e eficaz. Do iniciante ao mestre.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0d;
+    --bg2: #181714;
+    --bg3: #211f1c;
+    --line: rgba(255,255,255,0.08);
+    --line2: rgba(255,255,255,0.14);
+    --text: #f0ece4;
+    --muted: #9c9688;
+    --hint: #5a5750;
+    --accent: #e8b86d;
+    --accent2: #c9955a;
+    --green: #7ec99a;
+    --blue: #7ab3e0;
+    --purple: #b09de8;
+    --coral: #e07a6a;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --r: 10px;
+    --r2: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  .container-wide { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,14,13,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a {
+    font-size: 13px;
+    color: var(--muted);
+    transition: color .2s;
+    font-weight: 400;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 120px 0 96px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; left: 50%; transform: translateX(-50%);
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(232,184,109,0.06) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--accent);
+    opacity: .6;
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(42px, 7vw, 76px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 28px;
+    max-width: 720px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 540px;
+    margin-bottom: 48px;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #1a1500;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: var(--r);
+    transition: background .2s, transform .15s;
+  }
+  .hero-cta:hover { background: #f0c87a; transform: translateY(-1px); }
+  .hero-cta svg { width: 16px; height: 16px; }
+  .hero-scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--hint);
+    margin-left: 20px;
+  }
+
+  /* ── SCALE BAR ── */
+  .scale-section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .scale-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--hint);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  .scale-track {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .scale-seg {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    opacity: .25;
+    transition: opacity .3s;
+    cursor: pointer;
+  }
+  .scale-seg:hover, .scale-seg.active { opacity: 1; }
+  .scale-labels-row {
+    display: flex;
+    gap: 6px;
+  }
+  .scale-lbl {
+    flex: 1;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--hint);
+    cursor: pointer;
+    transition: color .2s;
+    padding-top: 6px;
+  }
+  .scale-lbl:hover, .scale-lbl.active { color: var(--text); }
+  .scale-lbl span { display: block; font-size: 10px; color: var(--hint); margin-top: 2px; }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    margin-bottom: 56px;
+  }
+  .section-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--hint);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .section-header h2 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .section-header h2 em { font-style: italic; color: var(--accent); }
+  .section-header p {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 560px;
+  }
+
+  /* ── LEVELS ── */
+  .levels-section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  .level-card {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r2);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .level-card:hover { border-color: var(--line2); }
+  .level-card-left {
+    padding: 28px 24px;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .level-code {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .level-name-tag {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .level-bar {
+    width: 40px;
+    height: 3px;
+    border-radius: 2px;
+    margin-top: 20px;
+  }
+  .level-card-right { padding: 28px 32px; }
+  .level-title {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.3;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .level-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .skills-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--line2);
+    color: var(--muted);
+  }
+
+  /* ── TECHNIQUES ── */
+  .techniques-section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  .techniques-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .tech-card {
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    border-radius: var(--r2);
+    padding: 28px;
+    transition: border-color .2s, transform .2s;
+  }
+  .tech-card:hover { border-color: var(--line2); transform: translateY(-2px); }
+  .tech-icon {
+    width: 36px; height: 36px;
+    background: var(--bg3);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+    font-size: 16px;
+  }
+  .tech-level {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .tech-card h3 {
+    font-family: var(--serif);
+    font-size: 19px;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .tech-card p { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 18px; }
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.75;
+    white-space: pre-wrap;
+  }
+  .code-block .hl { color: var(--accent); }
+  .code-block .hl2 { color: var(--green); }
+  .code-block .hl3 { color: var(--blue); }
+
+  /* ── USE CASES ── */
+  .usecases-section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  .usecase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .uc-card {
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    border-radius: var(--r2);
+    padding: 28px;
+    transition: border-color .2s;
+  }
+  .uc-card:hover { border-color: var(--line2); }
+  .uc-number {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--hint);
+    margin-bottom: 16px;
+  }
+  .uc-card h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .uc-card p { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 18px; }
+  .uc-example {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+  }
+
+  /* ── PRINCIPLES ── */
+  .principles-section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  .principles-list { display: flex; flex-direction: column; gap: 0; }
+  .principle-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .principle-row:last-child { border-bottom: none; }
+  .principle-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--hint);
+    padding-top: 4px;
+  }
+  .principle-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .principle-body { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* ── CTA / FOOTER ── */
+  .cta-section {
+    padding: 120px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    bottom: -200px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,184,109,0.05) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .cta-section h2 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 5vw, 54px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+  .cta-section h2 em { font-style: italic; color: var(--accent); }
+  .cta-section p { font-size: 16px; color: var(--muted); margin-bottom: 40px; }
+  .cta-btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #1a1500;
+    font-size: 14px; font-weight: 500;
+    padding: 12px 24px; border-radius: var(--r);
+    transition: background .2s, transform .15s;
+  }
+  .btn-primary:hover { background: #f0c87a; transform: translateY(-1px); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--muted);
+    font-size: 14px; font-weight: 400;
+    padding: 12px 24px; border-radius: var(--r);
+    border: 1px solid var(--line2);
+    transition: color .2s, border-color .2s;
+  }
+  .btn-secondary:hover { color: var(--text); border-color: var(--line2); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 40px 0;
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-left { font-family: var(--serif); font-size: 16px; color: var(--accent); }
+  .footer-right { font-size: 12px; color: var(--hint); }
+
+  /* ── DIVIDER ── */
+  .divider { width: 40px; height: 1px; background: var(--line2); margin: 20px 0; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp .6s ease both; }
+  .fade-up-d1 { animation-delay: .1s; }
+  .fade-up-d2 { animation-delay: .2s; }
+  .fade-up-d3 { animation-delay: .3s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .level-card { grid-template-columns: 1fr; }
+    .level-card-left { border-right: none; border-bottom: 1px solid var(--line); padding: 20px 20px 16px; }
+    .level-card-right { padding: 20px; }
+    .usecase-grid { grid-template-columns: 1fr; }
+    .principle-row { grid-template-columns: 1fr; gap: 8px; }
+    .principle-num { display: none; }
+    .nav-links { display: none; }
+    .footer-inner { flex-direction: column; gap: 8px; text-align: center; }
+  }
+  @media (max-width: 960px) {
+    .usecase-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="container">
+    <div class="nav-inner">
+      <span class="nav-logo">Prompt Engineering</span>
+      <div class="nav-links">
+        <a href="#niveis">Níveis</a>
+        <a href="#tecnicas">Técnicas</a>
+        <a href="#casos">Casos de uso</a>
+        <a href="#principios">Princípios</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">Guia completo e gratuito</div>
+    <h1 class="fade-up">A arte de falar com<br><em>inteligência artificial</em></h1>
+    <p class="hero-sub fade-up fade-up-d1">Do iniciante ao mestre — aprenda prompt engineering com Claude do nível A1 ao C2, com técnicas reais, exemplos práticos e uma progressão clara.</p>
+    <div class="fade-up fade-up-d2">
+      <a href="#niveis" class="hero-cta">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M8 3l5 5-5 5"/></svg>
+        Começar agora
+      </a>
+      <span class="hero-scroll">Role para explorar</span>
+    </div>
+  </div>
+</section>
+
+<!-- SCALE -->
+<section class="scale-section" id="escala">
+  <div class="container">
+    <div class="scale-label">Escala de proficiência</div>
+    <div class="scale-track">
+      <div class="scale-seg active" style="background:#888780"></div>
+      <div class="scale-seg" style="background:#7ec99a"></div>
+      <div class="scale-seg" style="background:#1D9E75"></div>
+      <div class="scale-seg" style="background:#7ab3e0"></div>
+      <div class="scale-seg" style="background:#b09de8"></div>
+      <div class="scale-seg" style="background:#e8b86d"></div>
+    </div>
+    <div class="scale-labels-row">
+      <div class="scale-lbl active">A1<span>Iniciante</span></div>
+      <div class="scale-lbl">A2<span>Básico</span></div>
+      <div class="scale-lbl">B1<span>Intermediário</span></div>
+      <div class="scale-lbl">B2<span>Avançado</span></div>
+      <div class="scale-lbl">C1<span>Fluente</span></div>
+      <div class="scale-lbl">C2<span>Mestre</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section class="levels-section" id="niveis">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">01 — Níveis</div>
+      <h2>Onde você está<br><em>agora?</em></h2>
+      <p>Cada nível representa um salto real na capacidade de obter resultados com IA. Identifique o seu ponto de partida.</p>
+    </div>
+
+    <!-- A1 -->
+    <div class="level-card">
+      <div class="level-card-left">
+        <div>
+          <div class="level-code" style="color:#888780">A1</div>
+          <div class="level-name-tag">Iniciante</div>
+        </div>
+        <div class="level-bar" style="background:#888780"></div>
+      </div>
+      <div class="level-card-right">
+        <div class="level-title">Faz pedidos diretos e simples</div>
+        <div class="level-sub">Trata o Claude como um motor de busca glorificado. Sem contexto, sem formato, sem papel. Aceita a primeira resposta.</div>
+        <div class="skills-row">
+          <span class="skill-chip">perguntas diretas</span>
+          <span class="skill-chip">sem contexto</span>
+          <span class="skill-chip">resultados genéricos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- A2 -->
+    <div class="level-card">
+      <div class="level-card-left">
+        <div>
+          <div class="level-code" style="color:#7ec99a">A2</div>
+          <div class="level-name-tag">Básico</div>
+        </div>
+        <div class="level-bar" style="background:#7ec99a"></div>
+      </div>
+      <div class="level-card-right">
+        <div class="level-title">Adiciona contexto e especifica o formato</div>
+        <div class="level-sub">Descobre que mais contexto gera respostas melhores. Começa a controlar tom, tamanho e formato da saída. Aprende a dar papel ao Claude.</div>
+        <div class="skills-row">
+          <span class="skill-chip">contexto básico</span>
+          <span class="skill-chip">formato explícito</span>
+          <span class="skill-chip">papel simples</span>
+          <span class="skill-chip">tom e tamanho</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- B1 -->
+    <div class="level-card">
+      <div class="level-card-left">
+        <div>
+          <div class="level-code" style="color:#1D9E75">B1</div>
+          <div class="level-name-tag">Intermediário</div>
+        </div>
+        <div class="level-bar" style="background:#1D9E75"></div>
+      </div>
+      <div class="level-card-right">
+        <div class="level-title">Estrutura prompts com múltiplos componentes</div>
+        <div class="level-sub">Usa papel + tarefa + contexto + formato de forma consciente. Itera e refina dentro da mesma conversa. Começa a obter resultados consistentes.</div>
+        <div class="skills-row">
+          <span class="skill-chip">papel · tarefa · contexto · formato</span>
+          <span class="skill-chip">iteração intencional</span>
+          <span class="skill-chip">refinamento progressivo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- B2 -->
+    <div class="level-card">
+      <div class="level-card-left">
+        <div>
+          <div class="level-code" style="color:#7ab3e0">B2</div>
+          <div class="level-name-tag">Avançado</div>
+        </div>
+        <div class="level-bar" style="background:#7ab3e0"></div>
+      </div>
+      <div class="level-card-right">
+        <div class="level-title">Few-shot, chain-of-thought e XML</div>
+        <div class="level-sub">Domina técnicas que aumentam precisão e qualidade. Consegue resultados consistentes em tarefas complexas. O salto mais significativo na escala.</div>
+        <div class="skills-row">
+          <span class="skill-chip">few-shot learning</span>
+          <span class="skill-chip">chain-of-thought</span>
+          <span class="skill-chip">XML estruturado</span>
+          <span class="skill-chip">autocrítica do modelo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- C1 -->
+    <div class="level-card">
+      <div class="level-card-left">
+        <div>
+          <div class="level-code" style="color:#b09de8">C1</div>
+          <div class="level-name-tag">Fluente</div>
+        </div>
+        <div class="level-bar" style="background:#b09de8"></div>
+      </div>
+      <div class="level-card-right">
+        <div class="level-title">Sistemas, meta-prompts e workflows</div>
+        <div class="level-sub">Pensa em prompts como sistemas reutilizáveis. Cria templates, usa Projetos no Claude.ai e integra IA em fluxos de trabalho reais e escaláveis.</div>
+        <div class="skills-row">
+          <span class="skill-chip">templates reutilizáveis</span>
+          <span class="skill-chip">meta-prompting</span>
+          <span class="skill-chip">projetos permanentes</span>
+          <span class="skill-chip">workflows integrados</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- C2 -->
+    <div class="level-card">
+      <div class="level-card-left">
+        <div>
+          <div class="level-code" style="color:#e8b86d">C2</div>
+          <div class="level-name-tag">Mestre</div>
+        </div>
+        <div class="level-bar" style="background:#e8b86d"></div>
+      </div>
+      <div class="level-card-right">
+        <div class="level-title">Arquitetura de prompts e raciocínio reflexivo</div>
+        <div class="level-sub">Projeta sistemas complexos, orquestra etapas encadeadas e usa o Claude para questionar os próprios modelos mentais. IA como parceiro de pensamento.</div>
+        <div class="skills-row">
+          <span class="skill-chip">chain reflexivo</span>
+          <span class="skill-chip">multi-etapa</span>
+          <span class="skill-chip">segunda ordem</span>
+          <span class="skill-chip">orquestração</span>
+          <span class="skill-chip">raciocínio crítico</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TECHNIQUES -->
+<section class="techniques-section" id="tecnicas">
+  <div class="container-wide">
+    <div class="container" style="padding:0">
+      <div class="section-header">
+        <div class="section-eyebrow">02 — Técnicas</div>
+        <h2>As ferramentas que<br><em>mudam tudo</em></h2>
+        <p>Cada técnica representa um salto qualitativo. Domine-as em ordem — elas se constroem umas sobre as outras.</p>
+      </div>
+    </div>
+    <div class="techniques-grid">
+
+      <div class="tech-card">
+        <div class="tech-icon">✦</div>
+        <div class="tech-level" style="color:#7ec99a">A2 — básico</div>
+        <h3>Papel + contexto + formato</h3>
+        <p>Os três controles fundamentais. Diga quem o Claude deve ser, o que ele precisa saber, e como deve estruturar a resposta.</p>
+        <div class="code-block"><span class="hl">Papel:</span> Você é um copywriter B2B.
+<span class="hl">Contexto:</span> Produto de SaaS para RH,
+público: gestores de médias empresas.
+<span class="hl">Formato:</span> 3 bullets, cada um com
+benefício + dado concreto.</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-icon">◈</div>
+        <div class="tech-level" style="color:#7ab3e0">B2 — avançado</div>
+        <h3>Few-shot learning</h3>
+        <p>Em vez de descrever o que quer, mostre 2–3 exemplos do resultado esperado. Claude aprende o padrão com muito mais precisão.</p>
+        <div class="code-block"><span class="hl2">Exemplo 1:</span> Notebook Dell → Eletrônicos
+<span class="hl2">Exemplo 2:</span> Tênis Nike → Esportes
+<span class="hl2">Exemplo 3:</span> Whey protein → Suplementos
+
+Agora classifique esta lista: [...]</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-icon">⟁</div>
+        <div class="tech-level" style="color:#7ab3e0">B2 — avançado</div>
+        <h3>Chain-of-thought</h3>
+        <p>Peça que o Claude pense em voz alta antes de responder. Reduz erros em análises, cálculos e decisões complexas.</p>
+        <div class="code-block">Antes de responder, liste as
+<span class="hl">premissas</span> que está usando.
+Depois analise cada uma.
+Identifique possíveis <span class="hl">pontos cegos</span>.
+Então dê sua conclusão final.</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-icon">⊞</div>
+        <div class="tech-level" style="color:#7ab3e0">B2 — avançado</div>
+        <h3>XML para prompts complexos</h3>
+        <p>Tags XML organizam instruções com múltiplas partes, separando claramente dados, contexto, tarefa e formato esperado.</p>
+        <div class="code-block"><span class="hl3">&lt;tarefa&gt;</span>Análise de viabilidade<span class="hl3">&lt;/tarefa&gt;</span>
+<span class="hl3">&lt;contexto&gt;</span>Startup SaaS, mercado BR<span class="hl3">&lt;/contexto&gt;</span>
+<span class="hl3">&lt;dados&gt;</span>[texto aqui]<span class="hl3">&lt;/dados&gt;</span>
+<span class="hl3">&lt;formato&gt;</span>Tabela: item · risco<span class="hl3">&lt;/formato&gt;</span></div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-icon">◎</div>
+        <div class="tech-level" style="color:#b09de8">C1 — fluente</div>
+        <h3>Meta-prompting</h3>
+        <p>Use o próprio Claude para melhorar seus prompts. Descreva o objetivo e peça que ele crie ou otimize a instrução ideal.</p>
+        <div class="code-block">Preciso de um prompt para
+<span class="hl">análises financeiras mensais</span>.
+O público é o board da empresa.
+Crie o melhor prompt possível
+e explique cada escolha.</div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-icon">↻</div>
+        <div class="tech-level" style="color:#e8b86d">C2 — mestre</div>
+        <h3>Raciocínio reflexivo</h3>
+        <p>Peça que o Claude responda, critique a própria resposta e refine. Ciclos auto-corretivos que elevam a qualidade da análise.</p>
+        <div class="code-block">1. Responda a questão.
+2. <span class="hl">Avalie sua resposta:</span>
+   — Premissas não verificadas?
+   — O que foi ignorado?
+   — Maior fraqueza do argumento?
+3. <span class="hl">Refine</span> com base nessa crítica.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="usecases-section" id="casos">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">03 — Casos de uso</div>
+      <h2>Claude para o<br><em>seu trabalho</em></h2>
+      <p>Templates prontos para as situações mais comuns. Adapte ao seu contexto e use hoje.</p>
+    </div>
+    <div class="usecase-grid">
+
+      <div class="uc-card">
+        <div class="uc-number">01 — Pesquisa</div>
+        <h3>Síntese de documentos</h3>
+        <p>Extraia insights estruturados de textos longos, artigos e relatórios em segundos.</p>
+        <div class="uc-example">Leia o texto abaixo e extraia:
+1) tese principal
+2) evidências usadas
+3) limitações reconhecidas
+4) implicações práticas
+
+Formato: tabela.
+[cole o texto aqui]</div>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-number">02 — Automação</div>
+        <h3>Geração de código</h3>
+        <p>Scripts, automações e integrações com contexto específico do seu stack e necessidade.</p>
+        <div class="uc-example">Escreva um script Python que:
+— leia CSV com colunas [nome, email]
+— gere email personalizado por linha
+— salve como emails_gerados.txt
+
+Use pandas. Inclua tratamento
+de erros.</div>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-number">03 — Projetos</div>
+        <h3>Estrutura de projeto</h3>
+        <p>Transforme um briefing vago em escopo, riscos e cronograma em poucos segundos.</p>
+        <div class="uc-example">Baseado neste briefing [cole]:
+1) Escopo em 5 bullets objetivos
+2) Lista de riscos com nível
+   alto / médio / baixo
+3) Marcos principais com
+   estimativa de tempo</div>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-number">04 — Conteúdo</div>
+        <h3>Criação de textos</h3>
+        <p>Artigos, posts, emails e relatórios com tom, público e formato sob medida.</p>
+        <div class="uc-example">Você é editor de conteúdo B2B.
+Tom: direto, orientado a dados.
+Público: gestores de TI, 30-50a.
+
+Escreva um post LinkedIn sobre
+[tema] em 3 parágrafos curtos.</div>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-number">05 — Análise</div>
+        <h3>Tomada de decisão</h3>
+        <p>Estruture análises complexas com premissas explícitas, pontos cegos e recomendação final.</p>
+        <div class="uc-example">Analise a decisão abaixo.
+Mostre o raciocínio passo a passo.
+Liste premissas e riscos.
+Ao final: recomendação clara
+com nível de confiança.
+
+Decisão: [descreva aqui]</div>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-number">06 — Revisão</div>
+        <h3>Crítica construtiva</h3>
+        <p>Feedback detalhado sobre textos, planos, estratégias e apresentações com ação clara.</p>
+        <div class="uc-example">Você é um revisor experiente.
+Analise este [texto/plano/deck].
+
+Para cada problema:
+— o que está errado
+— por que importa
+— como corrigir
+
+[cole o material aqui]</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section class="principles-section" id="principios">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">04 — Princípios</div>
+      <h2>O que separa bons<br><em>prompts dos ruins</em></h2>
+      <p>Cinco verdades que valem em qualquer nível de proficiência.</p>
+    </div>
+    <div class="principles-list">
+      <div class="principle-row">
+        <div class="principle-num">01</div>
+        <div class="principle-title">Contexto é tudo</div>
+        <div class="principle-body">O Claude não adivinha — ele infere. Quanto mais contexto relevante você fornecer (quem você é, o que precisa, por quê, para quem), melhor será o resultado. Informação demais raramente prejudica. Informação de menos quase sempre prejudica.</div>
+      </div>
+      <div class="principle-row">
+        <div class="principle-num">02</div>
+        <div class="principle-title">Iteração é o método</div>
+        <div class="principle-body">Raramente o melhor resultado sai na primeira tentativa. Prompting é um diálogo: peça, receba, refine. "Encurte a segunda parte", "adicione um exemplo", "torne o tom mais direto" — esses ajustes incrementais levam ao ótimo.</div>
+      </div>
+      <div class="principle-row">
+        <div class="principle-num">03</div>
+        <div class="principle-title">Mostre, não descreva</div>
+        <div class="principle-body">Um exemplo vale mais que mil palavras de instrução. Em vez de tentar descrever o formato ideal, mostre 2 ou 3 exemplos do resultado que você quer. O modelo calibra o padrão com muito mais precisão.</div>
+      </div>
+      <div class="principle-row">
+        <div class="principle-num">04</div>
+        <div class="principle-title">Raciocínio explícito reduz erros</div>
+        <div class="principle-body">Para tarefas complexas, peça que o modelo pense em voz alta antes de responder. Mostrar o raciocínio intermediário reduz erros, expõe premissas ocultas e torna a resposta mais auditável e confiável.</div>
+      </div>
+      <div class="principle-row">
+        <div class="principle-num">05</div>
+        <div class="principle-title">Sistemas escalam; prompts únicos não</div>
+        <div class="principle-body">O maior salto de produtividade acontece quando você para de criar prompts ad-hoc e começa a construir templates reutilizáveis. Um bom template documentado funciona para toda a equipe e melhora ao longo do tempo.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Comece hoje.<br><em>Não amanhã.</em></h2>
+    <p>A barreira de entrada é zero — você já tem acesso ao Claude. O que falta é saber usar.</p>
+    <div class="cta-btn-row">
+      <a href="https://claude.ai" target="_blank" rel="noopener" class="btn-primary">
+        Abrir o Claude
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h10M7 2l5 5-5 5"/></svg>
+      </a>
+      <a href="#niveis" class="btn-secondary">Rever os níveis</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-left">Prompt Engineering com Claude</div>
+      <div class="footer-right">Guia gratuito e de código aberto</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const segs = document.querySelectorAll('.scale-seg');
+const lbls = document.querySelectorAll('.scale-lbl');
+segs.forEach((seg, i) => {
+  seg.addEventListener('click', () => {
+    segs.forEach(s => s.classList.remove('active'));
+    lbls.forEach(l => l.classList.remove('active'));
+    seg.classList.add('active');
+    lbls[i].classList.add('active');
+  });
+});
+lbls.forEach((lbl, i) => {
+  lbl.addEventListener('click', () => {
+    segs.forEach(s => s.classList.remove('active'));
+    lbls.forEach(l => l.classList.remove('active'));
+    segs[i].classList.add('active');
+    lbl.classList.add('active');
+  });
+});
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.level-card, .tech-card, .uc-card, .principle-row').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity .5s ease, transform .5s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
